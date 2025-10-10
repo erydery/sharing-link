@@ -4,7 +4,7 @@ import EmptyState from "@/app/components/EmptyState";
 import LinkComponent from "@/app/components/LinkComponent";
 import Logo from "@/app/components/Logo";
 import { getSocialLinks, getUserInfo } from "@/backend/action";
-import { Cable, LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserPlus } from "lucide-react"; // <-- Cable retiré
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -23,10 +23,10 @@ const Page = ({ params }: { params: { pseudo: string } }) => {
 
       const userInfo = await getUserInfo(resolvedParams.pseudo);
       if (userInfo) {
-        setTheme(userInfo.theme);
+        setTheme(userInfo.theme ?? null); // <-- correction
         document.documentElement.setAttribute(
           "data-theme",
-          userInfo.theme || "cmyk"
+          userInfo.theme ?? "cmyk" // <-- correction
         );
       }
 
@@ -41,7 +41,6 @@ const Page = ({ params }: { params: { pseudo: string } }) => {
     }
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     resolveParamsAndFetchData();
   }, []);
@@ -83,8 +82,8 @@ const Page = ({ params }: { params: { pseudo: string } }) => {
                 ) : (
                   <div className="flex justify-center items-center w-full">
                     <EmptyState
-                      IconComponent={Cable}
-                      message={"Aucun lien disponible"}
+                      IconComponent="Cable" // <-- correction
+                      message="Aucun lien disponible"
                     />
                   </div>
                 )}
