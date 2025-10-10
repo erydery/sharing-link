@@ -38,7 +38,6 @@ export default function Home() {
   const [links, setLinks] = useState<SocialLink[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // 🔧 Détection automatique de l’URL de base
   const baseUrl =
     typeof window !== "undefined"
       ? window.location.origin
@@ -48,9 +47,9 @@ export default function Home() {
     try {
       const userInfo = await getUserInfo(email);
       if (userInfo) {
-        setPseudo(userInfo.pseudo);
-        setTheme(userInfo.theme ?? null);   // <-- correction ici
-        setTheme2(userInfo.theme ?? null);  // <-- correction ici
+        setPseudo(userInfo.pseudo ?? null);   // <-- correction ici
+        setTheme(userInfo.theme ?? null);
+        setTheme2(userInfo.theme ?? null);
       }
       const fetchedLinks = await getSocialLinks(email);
       if (fetchedLinks) {
