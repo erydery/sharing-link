@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Copy, Palette, Plus, SendHorizontal, Cable } from "lucide-react";
+import { Copy, Palette, Plus, SendHorizontal } from "lucide-react"; // <-- j'ai retiré Cable
 import { SocialLink } from "@prisma/client";
 import EmptyState from "./components/EmptyState";
 import LinkComponent from "./components/LinkComponent";
@@ -47,7 +47,7 @@ export default function Home() {
     try {
       const userInfo = await getUserInfo(email);
       if (userInfo) {
-        setPseudo(userInfo.pseudo ?? null);   // <-- correction ici
+        setPseudo(userInfo.pseudo ?? null);   // <-- correction
         setTheme(userInfo.theme ?? null);
         setTheme2(userInfo.theme ?? null);
       }
@@ -63,9 +63,7 @@ export default function Home() {
   }
 
   useEffect(() => {
-    if (email) {
-      fetchLinks();
-    }
+    if (email) fetchLinks();
   }, [email]);
 
   const copyToClipboard = () => {
@@ -108,9 +106,7 @@ export default function Home() {
       const newLink = await addSocialLink(email, title, link, socialPseudo);
       const modal = document.getElementById('social_link_form') as HTMLDialogElement;
       if (modal) modal.close();
-      if (newLink) {
-        setLinks([...links, newLink]);
-      }
+      if (newLink) setLinks([...links, newLink]);
       setLink("");
       setSocialPseudo("");
       setTitle(socialLinksData[0].name);
@@ -215,7 +211,7 @@ export default function Home() {
             </div>
           ) : links.length === 0 ? (
             <div className="flex justify-center items-center w-full">
-              <EmptyState IconComponent={Cable} message={"Aucun lien disponible"} />
+              <EmptyState IconComponent="Cable" message="Aucun lien disponible" /> {/* <-- correction */}
             </div>
           ) : (
             <div className="flex flex-col gap-3">
