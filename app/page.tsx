@@ -1,10 +1,10 @@
-"use client"
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { Copy, Palette, Plus, SendHorizontal } from "lucide-react";
+import { Copy, Palette, Plus, SendHorizontal, Cable } from "lucide-react";
 import { SocialLink } from "@prisma/client";
 import EmptyState from "./components/EmptyState";
 import LinkComponent from "./components/LinkComponent";
@@ -18,27 +18,27 @@ const truncateLink = (url: string, maxLength = 20) => {
 };
 
 const themes = [
-  "light", "dark", "cupcake", "bumblebee", "emerald", "corporate", "synthwave",
-  "retro", "cyberpunk", "valentine", "halloween", "garden", "forest", "aqua",
-  "lofi", "pastel", "fantasy", "wireframe", "black", "luxury", "dracula",
-  "cmyk", "autumn", "business", "acid", "lemonade", "night", "coffee",
-  "winter", "dim", "nord", "sunset",
+  "light","dark","cupcake","bumblebee","emerald","corporate","synthwave",
+  "retro","cyberpunk","valentine","halloween","garden","forest","aqua",
+  "lofi","pastel","fantasy","wireframe","black","luxury","dracula",
+  "cmyk","autumn","business","acid","lemonade","night","coffee",
+  "winter","dim","nord","sunset",
 ];
 
 export default function Home() {
 
   const { user } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress as string;
-  const [pseudo, setPseudo] = useState<string | null | undefined>(null);
-  const [theme, setTheme] = useState<string | null | undefined>(null);
-  const [theme2, setTheme2] = useState<string | null | undefined>(null);
+  const [pseudo, setPseudo] = useState<string | null>(null);
+  const [theme, setTheme] = useState<string | null>(null);
+  const [theme2, setTheme2] = useState<string | null>(null);
   const [link, setLink] = useState<string>("");
   const [socialPseudo, setSocialPseudo] = useState<string>("");
   const [title, setTitle] = useState<string>(socialLinksData[0].name);
   const [links, setLinks] = useState<SocialLink[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // 🔧 Détection automatique de l’URL de base (localhost ou production)
+  // 🔧 Détection automatique de l’URL de base
   const baseUrl =
     typeof window !== "undefined"
       ? window.location.origin
@@ -49,8 +49,8 @@ export default function Home() {
       const userInfo = await getUserInfo(email);
       if (userInfo) {
         setPseudo(userInfo.pseudo);
-        setTheme(userInfo.theme);
-        setTheme2(userInfo.theme);
+        setTheme(userInfo.theme ?? null);   // <-- correction ici
+        setTheme2(userInfo.theme ?? null);  // <-- correction ici
       }
       const fetchedLinks = await getSocialLinks(email);
       if (fetchedLinks) {
@@ -59,6 +59,7 @@ export default function Home() {
       setLoading(false);
     } catch (error) {
       toast.error("Impossible de récupérer les données");
+      setLoading(false);
     }
   }
 
@@ -72,7 +73,7 @@ export default function Home() {
     if (!pseudo) return;
     const url = `${baseUrl}/page/${pseudo}`;
     navigator.clipboard.writeText(url)
-      .then(() => toast.success("Lien copié "))
+      .then(() => toast.success("Lien copié"))
       .catch(err => console.error("Erreur lors de la copie :", err));
   };
 
@@ -148,7 +149,9 @@ export default function Home() {
         <div className="md:w-2/3">
           <div className="flex justify-between items-center bg-base-200 p-5 rounded-3xl">
             <div>
-              <span className="flex items-center gap-2"> <SendHorizontal className="text-primary font-extrabold w-6 h-6 " /> Tu peux desormais partager tes Liens</span>
+              <span className="flex items-center gap-2"> 
+                <SendHorizontal className="text-primary font-extrabold w-6 h-6" /> Tu peux désormais partager tes Liens
+              </span>
               <Link className="link hidden md:flex font-bold" href={`${baseUrl}/page/${pseudo}`}>
                 {`${baseUrl}/page/${pseudo}`}
               </Link>
@@ -212,8 +215,8 @@ export default function Home() {
               <span className="loading loading-spinner loading-lg text-accent"></span>
             </div>
           ) : links.length === 0 ? (
-            <div className="flex justify-normalcenter items-center w-full">
-              <EmptyState IconComponent={"Cable"} message={" Aucun lien disponible"} />
+            <div className="flex justify-center items-center w-full">
+              <EmptyState IconComponent={Cable} message={"Aucun lien disponible"} />
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -247,13 +250,13 @@ export default function Home() {
                 </select>
                 <button
                   className="ml-4 btn btn-primary"
-                  disabled={theme == theme2}
+                  disabled={theme === theme2}
                   onClick={handleConfirmTheme}
                 >
                   <Palette className="w-4 h-4" />
                 </button>
               </div>
-              <Visualisation socialLinks={links} pseudo={pseudo} theme={theme} />
+              <Visualisation socialLinks={links} pseudo={pseudo} theme={theme ?? "cmyk"} />
             </div>
           )}
         </div>
